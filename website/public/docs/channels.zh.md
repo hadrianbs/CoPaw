@@ -1,6 +1,6 @@
 # 频道配置
 
-**频道** = 你和 CoPaw 在「哪里」对话：接钉钉就在钉钉里回，接 QQ 就在 QQ 里回。不熟悉这个词的话可以先看 [项目介绍](./intro)。
+**频道** = 你和 CoPaw 在「哪里」对话：接钉钉就在钉钉里回，接 Telegram / QQ 也是同理。不熟悉这个词的话可以先看 [项目介绍](./intro)。
 
 配置频道有两种方式：
 
@@ -13,6 +13,64 @@
 - **bot_prefix** — 机器人回复前缀（如 `[BOT]`），方便区分
 
 下面按频道说明如何获取凭证并填写配置。
+
+---
+
+## Telegram
+
+Telegram 现已支持为 **内置频道**，默认采用安全策略：
+
+- 私聊默认 `dm_policy=pairing`（未知用户需要先配对审批）。
+- 群聊默认 `group_policy=allowlist`。
+- 群聊默认要求提及机器人（`require_mention=true`）。
+- v1 同时支持 polling 与 webhook，并支持多账号。
+
+### 创建机器人 Token
+
+1. 在 Telegram 中打开 [@BotFather](https://t.me/BotFather)。
+2. 发送 `/newbot` 并按提示创建机器人。
+3. 复制生成的 `bot token`。
+4. （可选）若使用 webhook，准备公网 HTTPS 地址与随机 `webhook_secret`。
+
+### 配置 `config.json`
+
+```json
+"telegram": {
+  "enabled": true,
+  "bot_prefix": "[BOT] ",
+  "default_account": "default",
+  "bot_token": "123456:ABCDEF...",
+  "dm_policy": "pairing",
+  "group_policy": "allowlist",
+  "require_mention": true,
+  "streaming": "off",
+  "reply_to_mode": "off",
+  "text_chunk_limit": 4000,
+  "media_max_mb": 5,
+  "reaction_notifications": "off",
+  "reaction_level": "ack",
+  "link_preview": true
+}
+```
+
+### 配对审批
+
+当私聊策略为 `pairing` 时，未知用户会收到一次性验证码。可用 CLI 审批：
+
+```bash
+copaw pairing list telegram --account default
+copaw pairing approve telegram <CODE> --account default
+copaw pairing reject telegram <CODE> --account default
+```
+
+也可在 Console 中操作：**Control → Channels → Telegram → Pairing Queue**。
+
+### Webhook 接入点
+
+Webhook 模式的更新入口：
+
+- `POST /api/telegram/webhook/{account_id}`
+- 请求头：`X-Telegram-Bot-Api-Secret-Token`
 
 ---
 

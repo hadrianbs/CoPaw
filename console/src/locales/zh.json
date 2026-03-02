@@ -162,7 +162,18 @@
     "httpProxyPlaceholder": "http://127.0.0.1:18118",
     "httpProxyAuthPlaceholder": "用户名:密码",
     "dbPathPlaceholder": "~/Library/Messages/chat.db",
-    "botPrefixPlaceholder": "@bot"
+    "botPrefixPlaceholder": "@bot",
+    "telegramPairingQueue": "配对队列",
+    "telegramPairingRefresh": "刷新",
+    "telegramPairingEmpty": "暂无待审批配对请求。",
+    "telegramApprove": "通过",
+    "telegramReject": "拒绝",
+    "telegramPairingApproved": "配对已通过",
+    "telegramPairingRejected": "配对已拒绝",
+    "telegramPairingLoadFailed": "加载 Telegram 配对队列失败",
+    "telegramPairingApproveFailed": "通过配对失败",
+    "telegramPairingRejectFailed": "拒绝配对失败",
+    "telegramAdvancedJsonInvalid": "Telegram 高级 JSON 格式无效"
   },
   "sessions": {
     "title": "会话",

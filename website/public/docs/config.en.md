@@ -116,6 +116,22 @@ automatically use defaults.
     "console": {
       "enabled": true,
       "bot_prefix": ""
+    },
+    "telegram": {
+      "enabled": false,
+      "bot_prefix": "[BOT] ",
+      "default_account": "default",
+      "bot_token": "",
+      "dm_policy": "pairing",
+      "group_policy": "allowlist",
+      "require_mention": true,
+      "streaming": "off",
+      "reply_to_mode": "off",
+      "text_chunk_limit": 4000,
+      "media_max_mb": 5,
+      "reaction_notifications": "off",
+      "reaction_level": "ack",
+      "link_preview": true
     }
   },
   "agents": {
@@ -199,6 +215,29 @@ Each channel has a common base and channel-specific fields.
 | Field     | Type | Default | Description                                          |
 | --------- | ---- | ------- | ---------------------------------------------------- |
 | `enabled` | bool | `true`  | Enabled by default; prints agent responses to stdout |
+
+**`channels.telegram`** — Telegram Bot
+
+| Field                    | Type                 | Default      | Description                                                        |
+| ------------------------ | -------------------- | ------------ | ------------------------------------------------------------------ |
+| `default_account`        | string               | `"default"`  | Default Telegram account id                                       |
+| `bot_token`              | string               | `""`         | Bot token for default account                                      |
+| `accounts`               | object               | `{}`         | Multi-account map (`account_id -> account config`)                |
+| `dm_policy`              | enum                 | `"pairing"`  | DM auth policy: `pairing` / `allowlist` / `open` / `disabled`     |
+| `allow_from`             | array                | `[]`         | DM allowlist; `open` policy requires `\"*\"`                      |
+| `group_policy`           | enum                 | `"allowlist"`| Group auth policy: `allowlist` / `open` / `disabled`              |
+| `group_allow_from`       | array                | `[]`         | Group sender allowlist (fallback to `allow_from`)                 |
+| `require_mention`        | bool                 | `true`       | Require bot mention in groups                                      |
+| `mention_patterns`       | array                | `[]`         | Extra regex mention triggers                                       |
+| `streaming`              | enum                 | `"off"`      | Streaming display: `off` / `partial` / `block` / `progress`       |
+| `reply_to_mode`          | enum                 | `"off"`      | Reply threading: `off` / `first` / `all`                          |
+| `text_chunk_limit`       | int                  | `4000`       | Max chars per message chunk                                        |
+| `media_max_mb`           | int                  | `5`          | Maximum outbound media size budget                                 |
+| `webhook_url`            | string               | `""`         | Use webhook mode when set                                          |
+| `webhook_secret`         | string               | `""`         | Required when `webhook_url` is set                                 |
+| `reaction_notifications` | enum                 | `"off"`      | Inbound reaction notification mode                                 |
+| `reaction_level`         | enum                 | `"ack"`      | Reaction verbosity level                                            |
+| `link_preview`           | bool                 | `true`       | Whether Telegram link previews are enabled                         |
 
 > **Tip:** The system auto-watches `config.json` for changes (every 2 seconds).
 > If you edit a channel's config while the app is running, it will

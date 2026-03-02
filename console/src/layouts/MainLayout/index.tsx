@@ -1,6 +1,5 @@
 import { Layout } from "antd";
-import { useEffect } from "react";
-import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import Sidebar from "../Sidebar";
 import Header from "../Header";
 import ConsoleCronBubble from "../../components/ConsoleCronBubble";
@@ -33,15 +32,9 @@ const pathToKey: Record<string, string> = {
 
 export default function MainLayout() {
   const location = useLocation();
-  const navigate = useNavigate();
   const currentPath = location.pathname;
   const selectedKey = pathToKey[currentPath] || "chat";
-
-  useEffect(() => {
-    if (currentPath === "/") {
-      navigate("/chat", { replace: true });
-    }
-  }, [currentPath, navigate]);
+  const isChatRoute = currentPath === "/chat";
 
   return (
     <Layout style={{ height: "100vh" }}>
@@ -51,8 +44,18 @@ export default function MainLayout() {
         <Content className="page-container">
           <ConsoleCronBubble />
           <div className="page-content">
+            {/* Keep Chat mounted so in-flight streams continue across route changes. */}
+            <div
+              style={{
+                height: "100%",
+                width: "100%",
+                display: isChatRoute ? "block" : "none",
+              }}
+            >
+              <Chat />
+            </div>
             <Routes>
-              <Route path="/chat" element={<Chat />} />
+              <Route path="/chat" element={null} />
               <Route path="/channels" element={<ChannelsPage />} />
               <Route path="/sessions" element={<SessionsPage />} />
               <Route path="/cron-jobs" element={<CronJobsPage />} />
@@ -62,7 +65,8 @@ export default function MainLayout() {
               <Route path="/models" element={<ModelsPage />} />
               <Route path="/environments" element={<EnvironmentsPage />} />
               <Route path="/agent-config" element={<AgentConfigPage />} />
-              <Route path="/" element={<Chat />} />
+              <Route path="/" element={<Navigate to="/chat" replace />} />
+              <Route path="*" element={<Navigate to="/chat" replace />} />
             </Routes>
           </div>
         </Content>

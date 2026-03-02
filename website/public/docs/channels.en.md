@@ -1,7 +1,7 @@
 # Channels
 
 A **channel** is where you talk to CoPaw: connect DingTalk and it replies
-in DingTalk; same for QQ, etc. If that term is new, see [Introduction](./intro).
+in DingTalk; same for Telegram, QQ, etc. If that term is new, see [Introduction](./intro).
 
 Two ways to configure channels:
 
@@ -14,6 +14,64 @@ All channels share two fields:
 - **bot_prefix** — Prefix for bot replies (e.g. `[BOT]`) so they're easy to spot.
 
 Below is how to get credentials and fill config for each channel.
+
+---
+
+## Telegram
+
+Telegram is supported as a **built-in channel** with secure-by-default policies:
+
+- DM policy defaults to `pairing` (unknown DM senders must be approved).
+- Group policy defaults to `allowlist`.
+- Group mentions are required by default (`require_mention: true`).
+- Supports both polling and webhook transport, including multi-account mode.
+
+### Create a Telegram bot token
+
+1. Open Telegram and chat with [@BotFather](https://t.me/BotFather).
+2. Run `/newbot`, follow prompts, and copy the bot token.
+3. (Optional) For webhook mode, prepare a public HTTPS URL and a random webhook secret.
+
+### Configure `config.json`
+
+```json
+"telegram": {
+  "enabled": true,
+  "bot_prefix": "[BOT] ",
+  "default_account": "default",
+  "bot_token": "123456:ABCDEF...",
+  "dm_policy": "pairing",
+  "group_policy": "allowlist",
+  "require_mention": true,
+  "streaming": "off",
+  "reply_to_mode": "off",
+  "text_chunk_limit": 4000,
+  "media_max_mb": 5,
+  "reaction_notifications": "off",
+  "reaction_level": "ack",
+  "link_preview": true
+}
+```
+
+### Pairing approval
+
+When DM policy is `pairing`, unknown senders receive a one-time code.
+Approve/reject via CLI:
+
+```bash
+copaw pairing list telegram --account default
+copaw pairing approve telegram <CODE> --account default
+copaw pairing reject telegram <CODE> --account default
+```
+
+Or use Console: **Control → Channels → Telegram → Pairing Queue**.
+
+### Webhook endpoint
+
+For webhook mode, CoPaw receives updates at:
+
+- `POST /api/telegram/webhook/{account_id}`
+- header: `X-Telegram-Bot-Api-Secret-Token`
 
 ---
 

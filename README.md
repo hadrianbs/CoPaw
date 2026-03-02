@@ -29,7 +29,7 @@ Your Personal AI Assistant; easy to install, deploy on your own machine or on th
 
 > **Core capabilities:**
 >
-> **Every channel** — DingTalk, Feishu, QQ, Discord, iMessage, and more. One assistant, connect as you need.
+> **Every channel** — DingTalk, Feishu, QQ, Telegram, Discord, iMessage, and more. One assistant, connect as you need.
 >
 > **Under your control** — Memory and personalization under your control. Deploy locally or in the cloud; scheduled reminders to any channel.
 >
@@ -221,7 +221,7 @@ You can also download and manage local models from the Console UI.
 | [Introduction](https://copaw.agentscope.io/docs/intro)        | What CoPaw is and how you use it                  |
 | [Quick start](https://copaw.agentscope.io/docs/quickstart)    | Install and run (local or ModelScope Studio)      |
 | [Console](https://copaw.agentscope.io/docs/console)           | Web UI for chat and agent config                  |
-| [Channels](https://copaw.agentscope.io/docs/channels)         | DingTalk, Feishu, QQ, Discord, iMessage, and more |
+| [Channels](https://copaw.agentscope.io/docs/channels)         | DingTalk, Feishu, QQ, Telegram, Discord, iMessage, and more |
 | [Heartbeat](https://copaw.agentscope.io/docs/heartbeat)       | Scheduled check-in or digest                      |
 | [Local Models](https://copaw.agentscope.io/docs/local-models) | Run models locally with llama.cpp or MLX          |
 | [CLI](https://copaw.agentscope.io/docs/cli)                   | Init, cron jobs, skills, clean                    |

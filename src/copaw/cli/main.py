@@ -77,6 +77,11 @@ from .providers_cmd import models_group  # noqa: E402
 _record(".providers_cmd", time.perf_counter() - _t)
 
 _t = time.perf_counter()
+from .pairing_cmd import pairing_group  # noqa: E402
+
+_record(".pairing_cmd", time.perf_counter() - _t)
+
+_t = time.perf_counter()
 from .skills_cmd import skills_group  # noqa: E402
 
 _record(".skills_cmd", time.perf_counter() - _t)
@@ -132,5 +137,6 @@ cli.add_command(cron_group)
 cli.add_command(env_group)
 cli.add_command(init_cmd)
 cli.add_command(models_group)
+cli.add_command(pairing_group)
 cli.add_command(skills_group)
 cli.add_command(uninstall_cmd)
