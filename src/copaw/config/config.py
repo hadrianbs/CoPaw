@@ -58,6 +58,210 @@ class ConsoleConfig(BaseChannelConfig):
     enabled: bool = True
 
 
+TelegramDMPolicy = Literal["pairing", "allowlist", "open", "disabled"]
+TelegramGroupPolicy = Literal["allowlist", "open", "disabled"]
+TelegramReplyToMode = Literal["off", "first", "all"]
+TelegramStreamingMode = Literal["off", "partial", "block", "progress"]
+TelegramChunkMode = Literal["length", "newline"]
+TelegramReactionNotifications = Literal["off", "own", "all"]
+TelegramReactionLevel = Literal["off", "ack", "minimal", "extensive"]
+
+
+class TelegramRetryConfig(BaseModel):
+    attempts: int = 3
+    min_delay_ms: int = 500
+    max_delay_ms: int = 10_000
+    jitter: bool = True
+
+
+class TelegramActionConfig(BaseModel):
+    reactions: bool = True
+    send_message: bool = True
+    delete_message: bool = True
+    edit_message: bool = True
+    sticker: bool = False
+    create_forum_topic: bool = True
+
+
+class TelegramCustomCommand(BaseModel):
+    command: str
+    description: str
+
+
+class TelegramTopicConfig(BaseModel):
+    require_mention: Optional[bool] = None
+    mention_patterns: Optional[List[str]] = None
+    group_policy: Optional[TelegramGroupPolicy] = None
+    skills: Optional[List[str]] = None
+    enabled: Optional[bool] = None
+    allow_from: Optional[List[Union[str, int]]] = None
+    system_prompt: Optional[str] = None
+
+
+class TelegramGroupConfig(BaseModel):
+    require_mention: Optional[bool] = None
+    mention_patterns: Optional[List[str]] = None
+    group_policy: Optional[TelegramGroupPolicy] = None
+    skills: Optional[List[str]] = None
+    enabled: Optional[bool] = None
+    allow_from: Optional[List[Union[str, int]]] = None
+    system_prompt: Optional[str] = None
+    topics: Optional[Dict[str, TelegramTopicConfig]] = None
+
+
+class TelegramAccountConfig(BaseModel):
+    enabled: bool = True
+    bot_prefix: str = ""
+    bot_token: str = ""
+    token_file: str = ""
+    dm_policy: Optional[TelegramDMPolicy] = None
+    allow_from: Optional[List[Union[str, int]]] = None
+    default_to: str = ""
+    group_allow_from: Optional[List[Union[str, int]]] = None
+    group_policy: Optional[TelegramGroupPolicy] = None
+    require_mention: Optional[bool] = None
+    mention_patterns: Optional[List[str]] = None
+    groups: Optional[Dict[str, TelegramGroupConfig]] = None
+    reply_to_mode: Optional[TelegramReplyToMode] = None
+    text_chunk_limit: Optional[int] = None
+    chunk_mode: Optional[TelegramChunkMode] = None
+    streaming: Optional[TelegramStreamingMode] = None
+    media_max_mb: Optional[int] = None
+    timeout_seconds: Optional[int] = None
+    retry: Optional[TelegramRetryConfig] = None
+    proxy: str = ""
+    webhook_url: str = ""
+    webhook_secret: str = ""
+    webhook_path: str = ""
+    webhook_host: str = ""
+    webhook_port: Optional[int] = None
+    custom_commands: Optional[List[TelegramCustomCommand]] = None
+    actions: Optional[TelegramActionConfig] = None
+    reaction_notifications: Optional[TelegramReactionNotifications] = None
+    reaction_level: Optional[TelegramReactionLevel] = None
+    link_preview: Optional[bool] = None
+    config_writes: Optional[bool] = None
+    history_limit: Optional[int] = None
+    dm_history_limit: Optional[int] = None
+
+
+class TelegramConfig(BaseChannelConfig):
+    bot_token: str = ""
+    token_file: str = ""
+    default_account: str = "default"
+    accounts: Dict[str, TelegramAccountConfig] = Field(default_factory=dict)
+    dm_policy: TelegramDMPolicy = "pairing"
+    allow_from: List[Union[str, int]] = Field(default_factory=list)
+    default_to: str = ""
+    group_allow_from: List[Union[str, int]] = Field(default_factory=list)
+    group_policy: TelegramGroupPolicy = "allowlist"
+    require_mention: bool = True
+    mention_patterns: List[str] = Field(default_factory=list)
+    groups: Dict[str, TelegramGroupConfig] = Field(default_factory=dict)
+    reply_to_mode: TelegramReplyToMode = "off"
+    text_chunk_limit: int = 4000
+    chunk_mode: TelegramChunkMode = "length"
+    streaming: TelegramStreamingMode = "off"
+    media_max_mb: int = 5
+    timeout_seconds: int = 20
+    retry: TelegramRetryConfig = Field(default_factory=TelegramRetryConfig)
+    proxy: str = ""
+    webhook_url: str = ""
+    webhook_secret: str = ""
+    webhook_path: str = "/telegram-webhook"
+    webhook_host: str = "127.0.0.1"
+    webhook_port: int = 8787
+    custom_commands: List[TelegramCustomCommand] = Field(default_factory=list)
+    actions: TelegramActionConfig = Field(default_factory=TelegramActionConfig)
+    reaction_notifications: TelegramReactionNotifications = "off"
+    reaction_level: TelegramReactionLevel = "ack"
+    link_preview: bool = True
+    config_writes: bool = True
+    history_limit: int = 50
+    dm_history_limit: int = 50
+
+    @model_validator(mode="after")
+    def _validate_security_defaults(self):
+        def _norm(items: Optional[List[Union[str, int]]]) -> set[str]:
+            out: set[str] = set()
+            for item in items or []:
+                out.add(str(item).strip())
+            return out
+
+        def _require_open_wildcard(
+            *,
+            owner: str,
+            policy: str,
+            allow_from: Optional[List[Union[str, int]]],
+        ) -> None:
+            if (policy or "").strip().lower() == "open":
+                allow = _norm(allow_from)
+                if "*" not in allow:
+                    raise ValueError(
+                        f"{owner} dm_policy=open requires allow_from to contain '*'"
+                    )
+
+        def _require_webhook_secret(
+            *,
+            owner: str,
+            webhook_url: str,
+            webhook_secret: str,
+        ) -> None:
+            if webhook_url.strip() and not webhook_secret.strip():
+                raise ValueError(
+                    f"{owner} webhook_url is set but webhook_secret is empty"
+                )
+
+        _require_open_wildcard(
+            owner="channels.telegram",
+            policy=self.dm_policy,
+            allow_from=self.allow_from,
+        )
+        _require_webhook_secret(
+            owner="channels.telegram",
+            webhook_url=self.webhook_url,
+            webhook_secret=self.webhook_secret,
+        )
+
+        token_to_owner: Dict[str, str] = {}
+
+        def _register_token(owner: str, token: str) -> None:
+            norm = token.strip()
+            if not norm:
+                return
+            prev = token_to_owner.get(norm)
+            if prev and prev != owner:
+                raise ValueError(
+                    f"duplicate Telegram bot token between {prev} and {owner}"
+                )
+            token_to_owner[norm] = owner
+
+        default_owner = f"channels.telegram.accounts.{self.default_account}"
+        _register_token(default_owner, self.bot_token)
+
+        for account_id, account_cfg in self.accounts.items():
+            owner = f"channels.telegram.accounts.{account_id}"
+
+            _require_open_wildcard(
+                owner=owner,
+                policy=account_cfg.dm_policy or self.dm_policy,
+                allow_from=(
+                    account_cfg.allow_from
+                    if account_cfg.allow_from is not None
+                    else self.allow_from
+                ),
+            )
+            _require_webhook_secret(
+                owner=owner,
+                webhook_url=account_cfg.webhook_url,
+                webhook_secret=account_cfg.webhook_secret,
+            )
+
+            _register_token(owner, account_cfg.bot_token)
+
+        return self
+
+
 class ChannelConfig(BaseModel):
     """Built-in channel configs; extra keys allowed for plugin channels."""
 
@@ -69,6 +273,7 @@ class ChannelConfig(BaseModel):
     feishu: FeishuConfig = FeishuConfig()
     qq: QQConfig = QQConfig()
     console: ConsoleConfig = ConsoleConfig()
+    telegram: TelegramConfig = TelegramConfig()
 
 
 class LastApiConfig(BaseModel):
@@ -256,4 +461,5 @@ ChannelConfigUnion = Union[
     FeishuConfig,
     QQConfig,
     ConsoleConfig,
+    TelegramConfig,
 ]

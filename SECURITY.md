@@ -149,6 +149,18 @@ Skills are loaded and run **in-process** (or under the same trust boundary) as t
 - **Model**: Use a capable model when the agent has tools or handles untrusted input.
 - **Review**: Review your config and skills regularly.
 
+## Telegram Hardening
+
+When using the Telegram channel, keep defaults fail-closed unless you have a clear reason:
+
+- Keep `dm_policy: pairing` for direct messages so unknown senders require explicit approval.
+- Keep `group_policy: allowlist` and maintain explicit `group_allow_from` (or group/topic-level allowlists).
+- Keep `require_mention: true` in groups to reduce accidental trigger surface.
+- If you enable `dm_policy: open`, require wildcard-only intent and review who can reach the bot.
+- For webhook mode, always set a strong `webhook_secret` and verify inbound requests through the secret header.
+- Use separate bot tokens/accounts per trust boundary; do not share one token across unrelated environments.
+- Regularly review `telegram_pairing.json`, `telegram_offsets.json`, and `telegram_sessions.json` in the working directory.
+
 For more operational and hardening guidance, see the [documentation](https://copaw.agentscope.io/) and any security-related docs linked from the repo.
 
 ## Runtime Requirements

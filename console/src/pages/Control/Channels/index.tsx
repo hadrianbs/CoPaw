@@ -27,6 +27,7 @@ function ChannelsPage() {
 
     const channelOrder: ChannelKey[] = [
       "console",
+      "telegram",
       "dingtalk",
       "feishu",
       "imessage",

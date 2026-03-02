@@ -19,7 +19,7 @@ export const i18n: Record<Lang, Record<string, string>> = {
     "features.title": "核心能力",
     "features.channels.title": "全域触达",
     "features.channels.desc":
-      "支持钉钉、飞书、QQ、Discord、iMessage 等频道，一个 CoPaw 按需连接。",
+      "支持钉钉、飞书、QQ、Telegram、Discord、iMessage 等频道，一个 CoPaw 按需连接。",
     "features.private.title": "由你掌控",
     "features.private.desc":
       "记忆与个性化由你掌控，本地或云端均可；定时与协作发往指定频道。",
@@ -49,7 +49,7 @@ export const i18n: Record<Lang, Record<string, string>> = {
     "usecases.creative.2":
       "从选题、找素材到确定方向，CoPaw 可协助完成视频内容创作全流程。",
     "usecases.productivity.1":
-      "每日汇总订阅邮件与 Newsletter 精华，并推送至钉钉、飞书或 QQ 会话。",
+      "每日汇总订阅邮件与 Newsletter 精华，并推送至钉钉、飞书、Telegram 或 QQ 会话。",
     "usecases.productivity.2":
       "从邮件与日历自动整理联系人，支持用自然语言查询联系人及往来记录。",
     "usecases.productivity.3":
@@ -59,13 +59,13 @@ export const i18n: Record<Lang, Record<string, string>> = {
     "usecases.research.2":
       "将链接、文章与帖子存入个人知识库，便于在多场景中检索与复用。",
     "usecases.assistant.1":
-      "协助整理与搜索本地文件、阅读文档并做摘要；在钉钉、飞书或 QQ 中通过对话将指定文件发至当前会话。",
+      "协助整理与搜索本地文件、阅读文档并做摘要；在钉钉、飞书、Telegram 或 QQ 中通过对话将指定文件发至当前会话。",
     "usecases.explore.1":
       "你可以探索更多可能，用 Skills 与定时任务组合成 agentic app。",
     "quickstart.title": "快速开始",
     "quickstart.hintBefore": "安装 → 初始化 → 启动；频道配置见 ",
     "quickstart.hintLink": "文档",
-    "quickstart.hintAfter": "，即可通过钉钉、飞书、QQ 等频道使用 CoPaw。",
+    "quickstart.hintAfter": "，即可通过钉钉、飞书、QQ、Telegram 等频道使用 CoPaw。",
     "quickstart.optionLocal": "一键安装（uv 建虚拟环境并安装，无需 Python）",
     "quickstart.badgeRecommended": "推荐",
     "quickstart.badgeBeta": "Beta",
@@ -132,7 +132,7 @@ export const i18n: Record<Lang, Record<string, string>> = {
     "features.title": "Key capabilities",
     "features.channels.title": "Every channel",
     "features.channels.desc":
-      "DingTalk, Feishu, QQ, Discord, iMessage, and more — one assistant, connect as you need.",
+      "DingTalk, Feishu, QQ, Telegram, Discord, iMessage, and more — one assistant, connect as you need.",
     "features.private.title": "Under your control",
     "features.private.desc":
       "Memory and personalization under your control. Deploy locally or in the cloud; scheduled reminders and collaboration to any channel.",
@@ -165,7 +165,7 @@ export const i18n: Record<Lang, Record<string, string>> = {
     "usecases.creative.2":
       "From topic selection and material gathering to direction setting, CoPaw supports the full video content workflow.",
     "usecases.productivity.1":
-      "Daily digests of newsletters and important emails, delivered to your DingTalk, Feishu or QQ chat.",
+      "Daily digests of newsletters and important emails, delivered to your DingTalk, Feishu, Telegram, or QQ chat.",
     "usecases.productivity.2":
       "Contacts surfaced from email and calendar, with natural-language search for people and past interactions.",
     "usecases.productivity.3":
@@ -175,12 +175,12 @@ export const i18n: Record<Lang, Record<string, string>> = {
     "usecases.research.2":
       "Save links, articles, and posts to a personal knowledge base and reuse them across workflows.",
     "usecases.assistant.1":
-      "Organize and search local files, read and summarize documents; request files in DingTalk, Feishu or QQ and receive them in the current chat.",
+      "Organize and search local files, read and summarize documents; request files in DingTalk, Feishu, Telegram, or QQ and receive them in the current chat.",
     "usecases.explore.1":
       "Explore more possibilities—combine Skills and cron into your own agentic app.",
     "quickstart.title": "Quick start",
     "quickstart.hintBefore":
-      "Install → init → start. Configure channels to use CoPaw on DingTalk, Feishu, QQ, etc. See ",
+      "Install → init → start. Configure channels to use CoPaw on DingTalk, Feishu, QQ, Telegram, etc. See ",
     "quickstart.hintLink": "docs",
     "quickstart.hintAfter": ".",
     "quickstart.optionLocal":

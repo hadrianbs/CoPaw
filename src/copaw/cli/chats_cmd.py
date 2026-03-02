@@ -48,7 +48,7 @@ def chats_group() -> None:
 @click.option(
     "--channel",
     default=None,
-    help="Filter by channel: console/imessage/dingtalk/discord/qq",
+    help="Filter by channel: console/imessage/dingtalk/discord/qq/telegram",
 )
 @click.option(
     "--base-url",
@@ -138,7 +138,7 @@ def get_chat(
     "--channel",
     default=DEFAULT_CHANNEL,
     help=(
-        f"Channel name: console/imessage/dingtalk/discord/qq "
+        f"Channel name: console/imessage/dingtalk/discord/qq/telegram "
         f"(default {DEFAULT_CHANNEL})"
     ),
 )

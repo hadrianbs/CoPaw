@@ -30,7 +30,7 @@ copaw init --force      # Overwrite existing config files
 2. **Show tool details** — whether tool call details appear in channel messages.
 3. **Language** — `zh` or `en` for agent persona files (SOUL.md, etc.).
 4. **Channels** — optionally configure iMessage / Discord / DingTalk / Feishu /
-   QQ / Console.
+   QQ / Telegram / Console.
 5. **LLM provider** — select provider, enter API key, choose model (**required**).
 6. **Skills** — enable all / none / custom selection.
 7. **Environment variables** — optionally add key-value pairs for tools.
@@ -195,7 +195,7 @@ Connect CoPaw to messaging platforms.
 
 ### copaw channels
 
-Manage channel configuration (iMessage, Discord, DingTalk, Feishu, QQ,
+Manage channel configuration (iMessage, Discord, DingTalk, Feishu, QQ, Telegram,
 Console, etc.). **Note:** Use `config` for interactive setup (no `configure`
 subcommand); use `remove` to uninstall custom channels (no `uninstall`).
 
@@ -226,9 +226,20 @@ The interactive `config` flow lets you pick a channel, enable/disable it, and en
 | **DingTalk** | Bot prefix, Client ID, Client Secret          |
 | **Feishu**   | Bot prefix, App ID, App Secret                |
 | **QQ**       | Bot prefix, App ID, Client Secret             |
+| **Telegram** | Bot prefix, bot token, default account, policies |
 | **Console**  | Bot prefix                                    |
 
 > For platform-specific credential setup, see [Channels](./channels).
+
+### copaw pairing
+
+Manage pairing approvals for secure channels (currently Telegram).
+
+| Command                                           | What it does                            |
+| ------------------------------------------------- | --------------------------------------- |
+| `copaw pairing list telegram --account <id>`      | List pending Telegram pairing requests  |
+| `copaw pairing approve telegram <CODE> --account <id>` | Approve a pending pairing code     |
+| `copaw pairing reject telegram <CODE> --account <id>`  | Reject a pending pairing code      |
 
 ---
 

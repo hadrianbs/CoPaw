@@ -211,6 +211,31 @@ class SessionApi implements IAgentScopeRuntimeWebUISessionAPI {
     this.sessionList = [];
   }
 
+  private readSessionListFromStorage(): IAgentScopeRuntimeWebUISession[] {
+    try {
+      const raw = JSON.parse(localStorage.getItem(this.lsKey) || "[]");
+      if (!Array.isArray(raw)) {
+        return [];
+      }
+      return raw.map((session) => ({
+        ...session,
+        messages: Array.isArray(session?.messages) ? session.messages : [],
+      }));
+    } catch {
+      return [];
+    }
+  }
+
+  private persistSessionList(): void {
+    // Store only session metadata; runtime messages stay in memory/cache.
+    const sessionsForStorage = this.sessionList.map((session) => {
+      const metaOnly = { ...session };
+      delete (metaOnly as Partial<IAgentScopeRuntimeWebUISession>).messages;
+      return metaOnly;
+    });
+    localStorage.setItem(this.lsKey, JSON.stringify(sessionsForStorage));
+  }
+
   private createEmptySession(sessionId: string): ExtendedSession {
     window.currentSessionId = sessionId;
     window.currentUserId = "default";
@@ -274,11 +299,11 @@ class SessionApi implements IAgentScopeRuntimeWebUISessionAPI {
         (chat) => chat.id && chat.id !== "undefined" && chat.id !== "null",
       );
       this.sessionList = validChats.map(chatSpecToSession).reverse();
-      localStorage.setItem(this.lsKey, JSON.stringify(this.sessionList));
+      this.persistSessionList();
       this.lastFetchTime = Date.now();
       return [...this.sessionList];
-    } catch (error) {
-      this.sessionList = JSON.parse(localStorage.getItem(this.lsKey) || "[]");
+    } catch {
+      this.sessionList = this.readSessionListFromStorage();
       return [...this.sessionList];
     }
   }
@@ -317,7 +342,7 @@ class SessionApi implements IAgentScopeRuntimeWebUISessionAPI {
       } finally {
         this.sessionFetchPromises.delete(sessionId);
       }
-    } catch (error) {
+    } catch {
       const fallbackSession = this.sessionList.find(
         (session) => session.id === sessionId,
       );
@@ -358,14 +383,21 @@ class SessionApi implements IAgentScopeRuntimeWebUISessionAPI {
   }
 
   async updateSession(session: Partial<IAgentScopeRuntimeWebUISession>) {
-    session.messages = [];
     const index = this.sessionList.findIndex((item) => item.id === session.id);
     if (index > -1) {
-      this.sessionList[index] = {
+      const mergedSession = {
         ...this.sessionList[index],
         ...session,
       };
-      localStorage.setItem(this.lsKey, JSON.stringify(this.sessionList));
+      this.sessionList[index] = mergedSession;
+      this.persistSessionList();
+
+      if (mergedSession.id) {
+        this.sessionCache.set(mergedSession.id, {
+          session: mergedSession,
+          timestamp: Date.now(),
+        });
+      }
     }
 
     return [...this.sessionList];
@@ -376,6 +408,7 @@ class SessionApi implements IAgentScopeRuntimeWebUISessionAPI {
 
     const extendedSession = {
       ...session,
+      messages: Array.isArray(session.messages) ? session.messages : [],
       sessionId: session.id,
       userId: "default",
       channel: "console",
@@ -384,7 +417,11 @@ class SessionApi implements IAgentScopeRuntimeWebUISessionAPI {
     this.updateWindowVariables(extendedSession);
 
     this.sessionList.unshift(extendedSession as IAgentScopeRuntimeWebUISession);
-    localStorage.setItem(this.lsKey, JSON.stringify(this.sessionList));
+    this.persistSessionList();
+    this.sessionCache.set(extendedSession.id, {
+      session: extendedSession,
+      timestamp: Date.now(),
+    });
     this.lastFetchTime = Date.now();
     return [...this.sessionList];
   }
@@ -403,15 +440,17 @@ class SessionApi implements IAgentScopeRuntimeWebUISessionAPI {
         (item) => item.id !== sessionId,
       );
 
-      localStorage.setItem(this.lsKey, JSON.stringify(this.sessionList));
+      this.persistSessionList();
+      this.sessionCache.delete(sessionId);
       this.lastFetchTime = Date.now();
       return [...this.sessionList];
-    } catch (error) {
+    } catch {
       if (session.id) {
         this.sessionList = this.sessionList.filter(
           (item) => item.id !== session.id,
         );
-        localStorage.setItem(this.lsKey, JSON.stringify(this.sessionList));
+        this.persistSessionList();
+        this.sessionCache.delete(session.id);
         this.lastFetchTime = Date.now();
       }
       return [...this.sessionList];

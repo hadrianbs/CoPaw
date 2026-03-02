@@ -29,6 +29,12 @@ const ITEMS: Array<{
     labelEn: "Discord",
   },
   {
+    key: "telegram",
+    icon: MessageSquare,
+    labelZh: "Telegram",
+    labelEn: "Telegram",
+  },
+  {
     key: "dingtalk",
     icon: MessageSquare,
     labelZh: "钉钉",

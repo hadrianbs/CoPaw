@@ -26,7 +26,7 @@ copaw init --force      # 覆盖已有配置文件
 1. **心跳** —— 间隔（如 `30m`）、目标（`main` / `last`）、可选活跃时间段。
 2. **工具详情** —— 是否在频道消息中显示工具调用细节。
 3. **语言** —— Agent 人设文件（SOUL.md 等）使用 `zh` 或 `en`。
-4. **频道** —— 可选配置 iMessage / Discord / DingTalk / Feishu / QQ / Console。
+4. **频道** —— 可选配置 iMessage / Discord / DingTalk / Feishu / QQ / Telegram / Console。
 5. **LLM 提供商** —— 选择提供商、输入 API Key、选择模型（**必选**）。
 6. **技能** —— 全部启用 / 不启用 / 自定义选择。
 7. **环境变量** —— 可选添加工具所需的键值对。
@@ -184,7 +184,7 @@ copaw env delete TAVILY_API_KEY
 
 ### copaw channels
 
-管理频道配置（iMessage / Discord / DingTalk / Feishu / QQ / Console 等）。
+管理频道配置（iMessage / Discord / DingTalk / Feishu / QQ / Telegram / Console 等）。
 **说明**：交互式配置用 `config`（无 `configure` 子命令）；卸载自定义频道用 `remove`（无 `uninstall`）。
 
 | 命令                           | 说明                                                                            |
@@ -214,9 +214,20 @@ copaw channels config                  # 交互式配置
 | **DingTalk** | Bot 前缀、Client ID、Client Secret       |
 | **Feishu**   | Bot 前缀、App ID、App Secret             |
 | **QQ**       | Bot 前缀、App ID、Client Secret          |
+| **Telegram** | Bot 前缀、Bot Token、默认账号、策略      |
 | **Console**  | Bot 前缀                                 |
 
 > 各平台凭据的获取步骤，请看 [频道配置](./channels)。
+
+### copaw pairing
+
+管理安全频道的配对审批（当前支持 Telegram）。
+
+| 命令                                                | 说明                      |
+| --------------------------------------------------- | ------------------------- |
+| `copaw pairing list telegram --account <id>`        | 查看待审批配对请求         |
+| `copaw pairing approve telegram <CODE> --account <id>` | 通过指定配对验证码      |
+| `copaw pairing reject telegram <CODE> --account <id>`  | 拒绝指定配对验证码      |
 
 ---
 

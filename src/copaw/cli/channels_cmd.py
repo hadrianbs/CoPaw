@@ -19,6 +19,7 @@ from ..config.config import (
     FeishuConfig,
     IMessageChannelConfig,
     QQConfig,
+    TelegramConfig,
 )
 from .utils import prompt_confirm, prompt_path, prompt_select
 from ..constant import CUSTOM_CHANNELS_DIR, get_available_channels
@@ -30,6 +31,7 @@ from ..app.channels.registry import (
 # Fields that contain secrets — display masked in ``list``
 _SECRET_FIELDS = {
     "bot_token",
+    "webhook_secret",
     "client_secret",
     "app_secret",
     "http_proxy_auth",
@@ -42,6 +44,7 @@ _ALL_CHANNEL_NAMES = {
     "feishu": "Feishu",
     "qq": "QQ",
     "console": "Console",
+    "telegram": "Telegram",
 }
 # Public alias for tests and external use.
 CHANNEL_NAMES = _ALL_CHANNEL_NAMES
@@ -413,6 +416,99 @@ def configure_console(current_config: ConsoleConfig) -> ConsoleConfig:
     return current_config
 
 
+def configure_telegram(current_config: TelegramConfig) -> TelegramConfig:
+    """Configure Telegram channel interactively."""
+    click.echo("\n=== Configure Telegram Channel ===")
+
+    enabled = prompt_confirm(
+        "Enable Telegram channel?",
+        default=current_config.enabled,
+    )
+    if not enabled:
+        current_config.enabled = False
+        return current_config
+
+    current_config.enabled = True
+    current_config.bot_prefix = click.prompt(
+        "Bot prefix (e.g., [BOT])",
+        default=current_config.bot_prefix or "[BOT] ",
+        type=str,
+    )
+    current_config.default_account = click.prompt(
+        "Default account id",
+        default=current_config.default_account or "default",
+        type=str,
+    ).strip() or "default"
+    current_config.bot_token = click.prompt(
+        "Telegram bot token (default account)",
+        default=current_config.bot_token or "",
+        hide_input=True,
+        type=str,
+    ).strip()
+    current_config.token_file = click.prompt(
+        "Token file (optional)",
+        default=current_config.token_file or "",
+        type=str,
+    ).strip()
+    current_config.dm_policy = prompt_select(
+        "DM policy",
+        options=[
+            ("pairing (recommended)", "pairing"),
+            ("allowlist", "allowlist"),
+            ("open", "open"),
+            ("disabled", "disabled"),
+        ],
+    ) or "pairing"
+    current_config.group_policy = prompt_select(
+        "Group policy",
+        options=[
+            ("allowlist (recommended)", "allowlist"),
+            ("open", "open"),
+            ("disabled", "disabled"),
+        ],
+    ) or "allowlist"
+    current_config.require_mention = prompt_confirm(
+        "Require mention in groups?",
+        default=current_config.require_mention,
+    )
+    current_config.streaming = prompt_select(
+        "Streaming mode",
+        options=[
+            ("off", "off"),
+            ("partial", "partial"),
+            ("block", "block"),
+            ("progress", "progress"),
+        ],
+    ) or "off"
+    current_config.webhook_url = click.prompt(
+        "Webhook URL (optional, leave blank for polling)",
+        default=current_config.webhook_url or "",
+        type=str,
+    ).strip()
+    current_config.webhook_secret = click.prompt(
+        "Webhook secret (required when webhook URL set)",
+        default=current_config.webhook_secret or "",
+        hide_input=True,
+        type=str,
+    ).strip()
+    current_config.webhook_path = click.prompt(
+        "Webhook path",
+        default=current_config.webhook_path or "/telegram-webhook",
+        type=str,
+    ).strip() or "/telegram-webhook"
+    current_config.webhook_host = click.prompt(
+        "Webhook host",
+        default=current_config.webhook_host or "127.0.0.1",
+        type=str,
+    ).strip() or "127.0.0.1"
+    current_config.webhook_port = click.prompt(
+        "Webhook port",
+        default=current_config.webhook_port or 8787,
+        type=int,
+    )
+    return current_config
+
+
 # ── reusable channel configuration flow (used by init_cmd too) ─────
 
 # Full registry — filtered at runtime by get_channel_configurators().
@@ -423,6 +519,7 @@ _ALL_CHANNEL_CONFIGURATORS = {
     "feishu": ("Feishu", configure_feishu),
     "qq": ("QQ", configure_qq),
     "console": ("Console", configure_console),
+    "telegram": ("Telegram", configure_telegram),
 }
 
 
@@ -592,7 +689,7 @@ def configure_channels_interactive(config: Config) -> None:
 @click.group("channels")
 def channels_group() -> None:
     """Manage channel configuration
-    (iMessage/Discord/DingTalk/Feishu/QQ/Console)."""
+    (iMessage/Discord/DingTalk/Feishu/QQ/Telegram/Console)."""
 
 
 def _channel_config_fields(ch):

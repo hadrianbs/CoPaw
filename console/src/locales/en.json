@@ -162,7 +162,18 @@
     "httpProxyPlaceholder": "http://127.0.0.1:18118",
     "httpProxyAuthPlaceholder": "user:password",
     "dbPathPlaceholder": "~/Library/Messages/chat.db",
-    "botPrefixPlaceholder": "@bot"
+    "botPrefixPlaceholder": "@bot",
+    "telegramPairingQueue": "Pairing Queue",
+    "telegramPairingRefresh": "Refresh",
+    "telegramPairingEmpty": "No pending pairing request.",
+    "telegramApprove": "Approve",
+    "telegramReject": "Reject",
+    "telegramPairingApproved": "Pairing approved",
+    "telegramPairingRejected": "Pairing rejected",
+    "telegramPairingLoadFailed": "Failed to load Telegram pairing queue",
+    "telegramPairingApproveFailed": "Failed to approve pairing",
+    "telegramPairingRejectFailed": "Failed to reject pairing",
+    "telegramAdvancedJsonInvalid": "Invalid Telegram Advanced JSON"
   },
   "sessions": {
     "title": "Sessions",

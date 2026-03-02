@@ -110,6 +110,22 @@ copaw app
     "console": {
       "enabled": true,
       "bot_prefix": ""
+    },
+    "telegram": {
+      "enabled": false,
+      "bot_prefix": "[BOT] ",
+      "default_account": "default",
+      "bot_token": "",
+      "dm_policy": "pairing",
+      "group_policy": "allowlist",
+      "require_mention": true,
+      "streaming": "off",
+      "reply_to_mode": "off",
+      "text_chunk_limit": 4000,
+      "media_max_mb": 5,
+      "reaction_notifications": "off",
+      "reaction_level": "ack",
+      "link_preview": true
     }
   },
   "agents": {
@@ -193,6 +209,29 @@ copaw app
 | 字段      | 类型 | 默认值 | 说明                            |
 | --------- | ---- | ------ | ------------------------------- |
 | `enabled` | bool | `true` | 默认开启；在终端打印 Agent 回复 |
+
+**`channels.telegram`** — Telegram 机器人
+
+| 字段                     | 类型                    | 默认值        | 说明                                                     |
+| ------------------------ | ----------------------- | ------------- | -------------------------------------------------------- |
+| `default_account`        | string                  | `"default"`   | 默认 Telegram 账号 ID                                    |
+| `bot_token`              | string                  | `""`          | 默认账号的 Bot Token                                     |
+| `accounts`               | object                  | `{}`          | 多账号映射（`account_id -> account config`）             |
+| `dm_policy`              | enum                    | `"pairing"`   | 私聊策略：`pairing` / `allowlist` / `open` / `disabled` |
+| `allow_from`             | array                   | `[]`          | 私聊允许列表；`open` 策略必须包含 `"*"`                 |
+| `group_policy`           | enum                    | `"allowlist"` | 群聊策略：`allowlist` / `open` / `disabled`              |
+| `group_allow_from`       | array                   | `[]`          | 群聊发送者白名单（为空时回退到 `allow_from`）            |
+| `require_mention`        | bool                    | `true`        | 群聊是否必须 @ 机器人                                    |
+| `mention_patterns`       | array                   | `[]`          | 额外提及正则规则                                         |
+| `streaming`              | enum                    | `"off"`       | 流式显示策略：`off` / `partial` / `block` / `progress`  |
+| `reply_to_mode`          | enum                    | `"off"`       | 回复关联策略：`off` / `first` / `all`                   |
+| `text_chunk_limit`       | int                     | `4000`        | 单条消息最大分片长度                                     |
+| `media_max_mb`           | int                     | `5`           | 媒体发送大小预算（MB）                                   |
+| `webhook_url`            | string                  | `""`          | 设置后启用 webhook 模式                                  |
+| `webhook_secret`         | string                  | `""`          | 使用 webhook 时必填                                      |
+| `reaction_notifications` | enum                    | `"off"`       | 表情反应通知策略                                         |
+| `reaction_level`         | enum                    | `"ack"`       | 表情反馈级别                                             |
+| `link_preview`           | bool                    | `true`        | 是否启用链接预览                                         |
 
 > **提示：** 系统会每 2 秒自动检测 `config.json` 的变化。如果你在应用运行时修改了某个
 > 频道的配置，系统会自动重载该频道——不需要重启。
